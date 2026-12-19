@@ -15,8 +15,7 @@ load_dotenv()
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 if not GEMINI_API_KEY:
-    raise RuntimeError("GEMINI_API_KEY is missing from the .env file")
-
+    raise RuntimeError("GEMINI_API_KEY environment variable is missing")
 
 # 2. Initialize Gemini client
 client = genai.Client(api_key=GEMINI_API_KEY)
@@ -35,7 +34,7 @@ app.add_middleware(
     CORSMiddleware,
      allow_origins=[
         "http://localhost:3000",
-        "https://frontend1-tau-virid.vercel.app"
+        "https://interviewpilot-ai-79.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
