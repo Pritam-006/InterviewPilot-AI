@@ -24,6 +24,7 @@ export default function Home() {
   const [copied, setCopied] = useState(false);
 
   // Analyze job description using FastAPI and Gemini
+ 
   async function handleAnalyze() {
     if (jobDescription.trim().length < 30) {
       setError("Please enter a job description with at least 30 characters.");
@@ -36,48 +37,46 @@ export default function Home() {
     setCopied(false);
 
     try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"}/analyze-job`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            job_description: jobDescription,
-          }),
-        }
-      );
+      // Get backend API URL and remove trailing slashes
+      const API_URL = (
+        process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000"
+      ).replace(/\/+$/, "");
 
+      // Send job description to FastAPI backend
+      const response = await fetch(`${API_URL}/analyze-job`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          job_description: jobDescription.trim(),
+        }),
+      });
+
+      // Handle API response
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.detail || "Something went wrong.");
+        throw new Error(
+          data.detail || "Unable to analyze the job description."
+        );
       }
 
+      // Display AI-generated analysis
       setAnalysis(data.ai_analysis);
+
     } catch (err) {
+      console.error("Job Analysis Error:", err);
+
       setError(
         err.message || "Unable to connect to the backend. Please try again."
       );
+
     } finally {
       setLoading(false);
     }
   }
 
-  // Copy generated AI report
-  async function handleCopyReport() {
-    try {
-      await navigator.clipboard.writeText(analysis);
-      setCopied(true);
-
-      setTimeout(() => {
-        setCopied(false);
-      }, 2000);
-    } catch {
-      setError("Unable to copy the report. Please try again.");
-    }
-  }
 
   // Reset report and start a new analysis
   function handleNewAnalysis() {
